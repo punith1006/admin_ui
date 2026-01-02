@@ -1,0 +1,236 @@
+"use client";
+import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
+
+import { Metadata } from "next";
+import DefaultLayout from "@/components/Layouts/DefaultLayout";
+import Switch from "@/components/common/Switch";
+import Link from "next/link";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { toast } from "react-toastify";
+import { useState, useEffect } from "react";
+
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import useTechnologyData from "@/hooks/technologyData";
+import useCategoryData from "@/hooks/categoryData";
+import usePartnerData from "@/hooks/partnerData";
+import {
+  fetchWebinarScheduleById,addWebinarSchedule,updateWebinarSchedule
+} from "@/service/webinar.service";
+import useTrainingLanguageData from "@/hooks/trainingLanguageData";
+import useTrainingModeData from "@/hooks/trainingModeData";
+import useTrainingLocationData from "@/hooks/trainingLocationData";
+import useInstructorData from "@/hooks/instructorData";
+import CommonPicker from "@/components/common/commonPicker";
+
+const Add = () => {
+  const { trainingModeData } = useTrainingModeData();
+  const { trainingLanguageData } = useTrainingLanguageData();
+  const { trainingLocationData } = useTrainingLocationData();
+  const { instructorData } = useInstructorData();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const formik = useFormik({
+    initialValues: {
+      scheduleName: "",
+      startDate: "",
+
+      instructor: "",
+    },
+    validationSchema: Yup.object({
+      scheduleName: Yup.string().required("Required"),
+      startDate: Yup.string().required("Required"),
+
+      instructor: Yup.string().required("Required"),
+    }),
+    onSubmit: async (values, { resetForm }) => {
+      try {
+        if (searchParams.get("id")) {
+          await updateWebinarSchedule({
+            webinarScheduleId:Number(searchParams.get("id")),
+            webinarId:Number( pathname.split("/")[pathname.split("/").length - 2]),
+
+            scheduleName: values.scheduleName,
+            scheduleDate: values.startDate,
+
+            instructorId: instructorData.find(
+              (e: any) => e.firstName == values.instructor,
+            ).instructorId,
+            isActive: enabled,
+          });
+        } else {
+          await addWebinarSchedule({
+            webinarId: Number(pathname.split("/")[pathname.split("/").length - 2]),
+
+            scheduleName: values.scheduleName,
+            scheduleDate: values.startDate,
+
+            instructorId: instructorData.find(
+              (e: any) => e.firstName == values.instructor,
+            ).instructorId,
+            isActive: enabled,
+          });
+        }
+        router.back();
+    
+      } catch (error: any) {
+        // toast.error(error?.message ?? "Something went wrong");
+      }
+
+      //
+    },
+  });
+  useEffect(() => {
+    if (searchParams.get("id") && instructorData.length != 0) {
+      fetchWebinarScheduleById(
+        parseInt(searchParams.get("id") ?? "0"),
+      ).then((e) => {
+        setEnabled(e.isActive);
+        formik.setValues({
+          scheduleName: e.scheduleName,
+          startDate: e.scheduleDate,
+
+          instructor: instructorData.find(
+            (data: any) => data.instructorId == e.instructorId,
+          ).firstName,
+        });
+      });
+    }
+  }, [instructorData]);
+  const [enabled, setEnabled] = useState(false);
+  return (
+    <DefaultLayout>
+      <Breadcrumb
+        pageName={
+          searchParams.get("id")
+            ? "Edit Course Schedule"
+            : "Add Course Schedule"
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-9 sm:grid-cols-2">
+        <div className="flex flex-col gap-9">
+          <div className="rounded-sm border border-stroke bg-white shadow-default dark:border-strokedark dark:bg-boxdark">
+            <form onSubmit={formik.handleSubmit}>
+              <div className="p-6.5">
+                <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                  <div className="w-full">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                      Schedule Name
+                    </label>
+                    <input
+                      {...formik.getFieldProps("scheduleName")}
+                      type="text"
+                      placeholder="Enter your schedule name"
+                      className="w-full rounded border-[1.5px] border-stroke bg-transparent px-5 py-3 text-black outline-none transition focus:border-primary active:border-primary disabled:cursor-default disabled:bg-whiter dark:border-form-strokedark dark:bg-form-input dark:text-white dark:focus:border-primary"
+                    />
+                    {formik.errors.scheduleName ? (
+                      <div className="ml-2 mt-2 text-sm text-red">
+                        {formik.errors.scheduleName}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+           
+
+                <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                  <div className="w-full">
+                    <CommonPicker
+                       form={formik.getFieldProps("startDate")}
+                      key={1}
+                      heading={"Start Date"}
+                      onChange={(e: any) => {
+                        console.log("start date", e);
+                        formik.setFieldValue("startDate", e);
+                      }}
+                    />
+                    {formik.errors?.startDate ? (
+                      <div className="ml-2 mt-2 text-sm text-red">
+                        {formik.errors.startDate}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+             
+
+             
+
+             
+
+                <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                  <div className="w-full">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                      Instructor
+                    </label>
+
+                    <div className="relative z-20 bg-white dark:bg-form-input">
+                      <select
+                        {...formik.getFieldProps("instructor")}
+                        className={`relative z-20 w-full appearance-none rounded border border-stroke bg-transparent px-5 py-3 outline-none transition focus:border-primary active:border-primary dark:border-form-strokedark dark:bg-form-input ${
+                          false ? "text-black dark:text-white" : ""
+                        }`}
+                      >
+                        <option value="" disabled className="text-body dark:text-bodydark">
+            Select
+          </option>
+                        {instructorData.map((e: any, index: any) => (
+                          <option
+                            key={index}
+                            value={e.firstName}
+                            className="text-body dark:text-bodydark"
+                          >
+                            {e.firstName}
+                          </option>
+                        ))}
+                      </select>
+
+                      <span className="absolute right-4 top-1/2 z-10 -translate-y-1/2">
+                        <svg
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <g opacity="0.8">
+                            <path
+                              fillRule="evenodd"
+                              clipRule="evenodd"
+                              d="M5.29289 8.29289C5.68342 7.90237 6.31658 7.90237 6.70711 8.29289L12 13.5858L17.2929 8.29289C17.6834 7.90237 18.3166 7.90237 18.7071 8.29289C19.0976 8.68342 19.0976 9.31658 18.7071 9.70711L12.7071 15.7071C12.3166 16.0976 11.6834 16.0976 11.2929 15.7071L5.29289 9.70711C4.90237 9.31658 4.90237 8.68342 5.29289 8.29289Z"
+                              fill="#637381"
+                            ></path>
+                          </g>
+                        </svg>
+                      </span>
+                    </div>
+                    {formik.errors?.instructor ? (
+                      <div className="ml-2 mt-2 text-sm text-red">
+                        {formik.errors.instructor}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="mb-4.5 flex flex-col gap-6 xl:flex-row">
+                  <div className="w-full">
+                    <label className="mb-3 block text-sm font-medium text-black dark:text-white">
+                      Active
+                    </label>
+                    <Switch enabled={enabled} setEnabled={setEnabled} />
+                  </div>
+                </div>
+
+                <button className="flex w-full justify-center rounded bg-primary p-3 font-medium text-gray hover:bg-opacity-90">
+                  Submit
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </DefaultLayout>
+  );
+};
+
+export default Add;

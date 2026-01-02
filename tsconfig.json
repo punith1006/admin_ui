@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "src/service/brand_model_size.service.js", "src/service/brand_model.service.js", "src/service/brand.service.js", "src/service/countries.service.js", "src/service/credentials.service.js", "src/service/customer.service.js", "src/service/course.service.js", "src/service/device.service.js", "src/service/state.service.js", "src/service/user.service.js"],
+  "exclude": ["node_modules"]
+}
