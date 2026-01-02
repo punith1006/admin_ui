@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 
 // Analytics Agent API base URL
-const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || "http://localhost:8001";
+const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || "http://192.168.10.62:8001";
 
 export interface MessageContent {
     type: "text" | "sql" | "data" | "analysis" | "chart" | "metrics" | "error" | "thinking";

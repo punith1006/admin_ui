@@ -16,7 +16,7 @@ const SUGGESTED_QUERIES = [
     { icon: "💼", text: "What is the total revenue from enrollments?" },
 ];
 
-const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || "http://localhost:8001";
+const ANALYTICS_API_URL = process.env.NEXT_PUBLIC_ANALYTICS_API_URL || "http://192.168.10.62:8001";
 
 const Dashboard: React.FC = () => {
     const [inputValue, setInputValue] = useState("");
@@ -70,17 +70,16 @@ const Dashboard: React.FC = () => {
 
     return (
         <div
-            className="flex flex-col overflow-hidden"
+            className="flex flex-col h-full overflow-hidden"
             style={{
-                height: 'calc(100vh - 80px)',
                 background: 'linear-gradient(135deg, #f8fafc 0%, #ffffff 50%, #f1f5f9 100%)'
             }}
         >
             {/* Compact Header Bar */}
             <div
-                className="flex items-center justify-between px-6 py-4 shrink-0"
+                className="flex items-center justify-between px-4 py-2 shrink-0"
                 style={{
-                    background: 'rgba(255, 255, 255, 0.8)',
+                    background: 'rgba(255, 255, 255, 0.95)',
                     backdropFilter: 'blur(12px)',
                     borderBottom: '1px solid rgba(226, 232, 240, 0.5)'
                 }}
@@ -154,16 +153,16 @@ const Dashboard: React.FC = () => {
             </div>
 
             {/* Chat Area - Scrollable */}
-            <div className="flex-1 overflow-y-auto px-4 py-6">
-                <div style={{ maxWidth: '56rem', margin: '0 auto' }}>
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+                <div style={{ maxWidth: '100%', margin: '0 auto' }}>
                     {/* Welcome Screen */}
                     {messages.length === 0 && (
-                        <div className="text-center py-8">
+                        <div className="text-center py-4">
                             <div
-                                className="inline-flex items-center justify-center p-5 mb-6 rounded-2xl"
+                                className="inline-flex items-center justify-center p-4 mb-4 rounded-2xl"
                                 style={{
                                     background: 'linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #db2777 100%)',
-                                    boxShadow: '0 20px 40px -10px rgba(124, 58, 237, 0.35)'
+                                    boxShadow: '0 10px 25px -5px rgba(124, 58, 237, 0.35)'
                                 }}
                             >
                                 <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,7 +179,7 @@ const Dashboard: React.FC = () => {
                                     Analytics Agent
                                 </span>
                             </h2>
-                            <p style={{ maxWidth: '36rem', margin: '0 auto 32px', color: '#4b5563', fontSize: '16px' }}>
+                            <p style={{ maxWidth: '36rem', margin: '0 auto 20px', color: '#4b5563', fontSize: '15px' }}>
                                 Ask me anything about your LMS data. I can analyze enrollments, courses, students, and more—with beautiful visualizations.
                             </p>
 

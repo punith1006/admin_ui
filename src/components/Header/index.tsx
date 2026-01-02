@@ -22,9 +22,9 @@ const Header = (props: {
           </Link> */}
         </div>
 
-        <div className="flex-grow text-center">
-          <h1 className="text-lg font-semibold text-gray-700 dark:text-white">
-            GK Cloud Admin
+        <div className="absolute left-1/2 transform -translate-x-1/2">
+          <h1 className="text-2xl font-bold text-gray-700 dark:text-white tracking-wide">
+            LMS Admin
           </h1>
         </div>
 
